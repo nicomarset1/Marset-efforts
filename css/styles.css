@@ -1,0 +1,119 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 20px;
+  margin: 0;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+/* CARDS */
+.card {
+  background: #1e293b;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+/* INPUTS */
+input, select {
+  display: block;
+  margin: 10px 0;
+  padding: 10px;
+  width: 100%;
+  border-radius: 6px;
+  border: none;
+  background: #334155;
+  color: white;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+/* BOTONES */
+button {
+  padding: 10px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #2563eb;
+}
+
+/* LISTAS CON SCROLL */
+.lista-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+/* ITEMS */
+li {
+  padding: 10px;
+  border-radius: 6px;
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* BOTONES DENTRO DE ITEMS */
+li button {
+  background: #ef4444;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+li button:hover {
+  background: #dc2626;
+}
+
+/* TITULOS */
+h3 {
+  margin-top: 15px;
+  color: #22c55e;
+}
+
+/* ESTADOS */
+.estado-pendiente {
+  background: #facc15;
+  color: black;
+}
+
+.estado-proceso {
+  background: #38bdf8;
+}
+
+.estado-terminado {
+  background: #22c55e;
+}
+
+.estado-cancelado {
+  background: #ef4444;
+}
+
+/* BOTONES SEGÚN ESTADO */
+.estado-pendiente button {
+  background: #ca8a04;
+}
+
+.estado-proceso button {
+  background: #0284c7;
+}
+
+.estado-cancelado button {
+  display: none;
+}
