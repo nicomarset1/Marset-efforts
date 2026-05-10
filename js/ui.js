@@ -59,9 +59,9 @@ function renderOrdenes() {
       botones += `<button onclick="cancelarOrden(${i})">Cancelar</button>`;
     }
 
-    // FACTURA SOLO SI ESTÁ TERMINADO
-    if (o.estado === "terminado") {
-      botones += `<button onclick="generarFactura(${i})">Factura</button>`;
+    // PRESUPUESTO EN TODOS LOS ESTADOS MENOS CANCELADO
+    if (o.estado !== "cancelado") {
+      botones += `<button onclick="generarPresupuesto(${i})">Presupuesto</button>`;
     }
 
     lista.innerHTML += `

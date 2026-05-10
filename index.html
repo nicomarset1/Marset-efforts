@@ -2,68 +2,108 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Gestión de Negocio</title>
+  <title>Marset Gestiones</title>
   <link rel="stylesheet" href="css/styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
 
-<h1>Gestión de Negocio</h1>
+<!-- LOGIN/REGISTRO -->
+<div id="auth-card" class="card" style="max-width:400px;margin:40px auto;">
+  <!-- LOGIN FORM -->
+  <div id="login-section">
+    <h2>Iniciar Sesión</h2>
+    <input id="login-email" placeholder="Email" type="email" autocomplete="username">
+    <input id="login-pass" placeholder="Contraseña" type="password" autocomplete="current-password">
+    <button onclick="login()">Iniciar sesión</button>
+    <button onclick="loginGoogle()">Iniciar con Google</button>
+    <div style="margin:10px 0;">
+      <span>¿No tienes cuenta? <a href="#" onclick="showRegister()">Registrate</a></span>
+    </div>
+    <p id="login-error" style="color:#ef4444;"></p>
+  </div>
+  <!-- REGISTRO FORM -->
+  <div id="register-section" style="display:none;">
+    <h2>Crear Cuenta</h2>
+    <input id="register-nombre" placeholder="Tu Nombre Completo">
+    <input id="register-negocio" placeholder="Nombre del Negocio">
+    <input id="register-tel" placeholder="Teléfono de contacto">
+    <input id="register-direccion" placeholder="Dirección del Negocio">
+    <input id="register-email" placeholder="Email" type="email" autocomplete="username">
+    <input id="register-pass" placeholder="Contraseña" type="password" autocomplete="new-password">
+    <button onclick="register()">Registrar</button>
+    <div style="margin:10px 0;">
+      <span>¿Ya tienes una cuenta? <a href="#" onclick="showLogin()">Inicia sesión</a></span>
+    </div>
+    <p id="register-error" style="color:#ef4444;"></p>
+  </div>
+</div>
 
-<section class="card">
-  <h2>Agregar Cliente</h2>
-  <input id="clienteNombre" placeholder="Nombre">
-  <input id="clienteTelefono" placeholder="Teléfono">
-  <button onclick="agregarCliente()">Agregar</button>
-</section>
+<!-- APP PRINCIPAL -->
+<div id="app-section" style="display:none;">
+  <!-- LOGO + NOMBRE EN CABECERA -->
+  <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+    <div style="display: flex; align-items: center; gap:14px;">
+      <svg width="46" height="46" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="36" fill="#3b82f6" stroke="#1e293b" stroke-width="4"/>
+        <text x="40" y="47" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="2">MG</text>
+      </svg>
+      <span style="font-weight:bold; font-size:2em; color:#1e293b;">Marset Gestiones</span>
+    </div>
+    <button onclick="logout()" style="background:#ef4444; margin-bottom: 8px;">Cerrar sesión</button>
+  </div>
+  <p id="bienvenida-usuario"></p>
 
-<section class="card">
-  <h2>Clientes</h2>
-  <ul id="listaClientes" class="lista-scroll"></ul>
-</section>
+  <section class="card">
+    <h2>Agregar Cliente</h2>
+    <input id="clienteNombre" placeholder="Nombre">
+    <input id="clienteTelefono" placeholder="Teléfono">
+    <button onclick="agregarCliente()">Agregar</button>
+  </section>
 
-<section class="card">
-  <h2>Órdenes</h2>
+  <section class="card">
+    <h2>Clientes</h2>
+    <ul id="listaClientes" class="lista-scroll"></ul>
+  </section>
 
-  <select id="ordenCliente"></select>
-  <input id="ordenDesc" placeholder="Descripción">
-  <input id="ordenCosto" type="text" placeholder="Costo" oninput="formatearInputMoneda(this)">
+  <section class="card">
+    <h2>Órdenes</h2>
+    <select id="ordenCliente"></select>
+    <input id="ordenDesc" placeholder="Descripción">
+    <input id="ordenCosto" type="text" placeholder="Costo" oninput="formatearInputMoneda(this)">
+    <select id="ordenEstado">
+      <option value="pendiente">Pendiente</option>
+      <option value="proceso">En proceso</option>
+      <option value="terminado">Terminado</option>
+    </select>
+    <button onclick="agregarOrden()">Agregar Orden</button>
+    <h3>Total ingresos: $<span id="total">0</span></h3>
+    <ul id="listaOrdenes" class="lista-scroll"></ul>
+  </section>
 
-  <select id="ordenEstado">
-    <option value="pendiente">Pendiente</option>
-    <option value="proceso">En proceso</option>
-    <option value="terminado">Terminado</option>
-  </select>
+  <section class="card">
+    <h2>Resumen del mes</h2>
+    <h3>Total del mes: $<span id="totalResumen">0</span></h3>
+    <ul id="resumenMensual" class="lista-scroll"></ul>
+  </section>
 
-  <button onclick="agregarOrden()">Agregar Orden</button>
-
-  <h3>Total ingresos: $<span id="total">0</span></h3>
-
-  <ul id="listaOrdenes" class="lista-scroll"></ul>
-</section>
-
-<section class="card">
-  <h2>Resumen del mes</h2>
-  <h3>Total del mes: $<span id="totalResumen">0</span></h3>
-  <ul id="resumenMensual" class="lista-scroll"></ul>
-</section>
-
-<section class="card">
-  <h2>Gestión de Órdenes</h2>
-
-  <h3>Órdenes Terminadas</h3>
-  <ul id="listaTerminadas" class="lista-scroll"></ul>
-
-  <h3>Cancelaciones</h3>
-  <ul id="listaCanceladas" class="lista-scroll"></ul>
-</section>
+  <section class="card">
+    <h2>Gestión de Órdenes</h2>
+    <h3>Órdenes Terminadas</h3>
+    <ul id="listaTerminadas" class="lista-scroll"></ul>
+    <h3>Cancelaciones</h3>
+    <ul id="listaCanceladas" class="lista-scroll"></ul>
+  </section>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
+<script src="js/firebase.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/data.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/app.js"></script>
-
 </body>
 </html>
