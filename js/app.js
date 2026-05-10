@@ -28,7 +28,8 @@ function agregarOrden() {
   const costo = Number(costoInput);
   const estado = document.getElementById("ordenEstado").value;
 
-  if (!cliente || !descripcion || costo <= 0) return alert("Datos inválidos");
+  // SOLO "pendiente" o "terminado" deben ser opciones válidas  
+  if (!cliente || !descripcion || costo <= 0 || (estado !== "pendiente" && estado !== "terminado")) return alert("Datos inválidos");
 
   ordenes.push({
     cliente,

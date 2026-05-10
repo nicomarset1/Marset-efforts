@@ -36,43 +36,56 @@ function renderSelectClientes() {
   });
 }
 
+function colorEstado(estado) {
+  if (estado === "pendiente") return "#ffe066";
+  if (estado === "cancelado") return "#ea5a57";
+  if (estado === "terminado") return "#22d48a";
+  return "#60a5fa";
+}
+
+function colorEstado(estado) {
+  if (estado === "pendiente") return "#ffe066";
+  if (estado === "cancelado") return "#ea5a57";
+  if (estado === "terminado") return "#22d48a";
+  return "#60a5fa";
+}
+
 function renderOrdenes() {
   const lista = document.getElementById("listaOrdenes");
   lista.innerHTML = "";
 
-  let totalMes = 0;
-
   ordenes.forEach((o, i) => {
     const fecha = formatearFecha(o.fecha);
 
-    if (o.estado === "terminado" && esDelMesActual(o.fecha)) {
-      totalMes += o.costo;
-    }
-
     let botones = "";
 
-    // ESTADOS NORMALES
-    if (o.estado !== "terminado" && o.estado !== "cancelado") {
-      botones += `<button onclick="cambiarEstado(${i}, 'pendiente')">Pendiente</button>`;
-      botones += `<button onclick="cambiarEstado(${i}, 'proceso')">Proceso</button>`;
-      botones += `<button onclick="cambiarEstado(${i}, 'terminado')">Terminado</button>`;
-      botones += `<button onclick="cancelarOrden(${i})">Cancelar</button>`;
+    // Si está en pendiente: puede ir a terminado o cancelar
+    if (o.estado === "pendiente") {
+      botones += `<button class="btn-estado" onclick="cambiarEstado(${i}, 'terminado')">Terminar</button>`;
+      botones += `<button class="btn-estado" onclick="cancelarOrden(${i})">Cancelar</button>`;
     }
 
-    // PRESUPUESTO EN TODOS LOS ESTADOS MENOS CANCELADO
+    // Presupuesto solo si no cancelado
     if (o.estado !== "cancelado") {
-      botones += `<button onclick="generarPresupuesto(${i})">Presupuesto</button>`;
+      botones += `<button class="btn-estado" onclick="generarPresupuesto(${i})">Presupuesto</button>`;
     }
+
+    // Estado visual y color
+    let estadoTexto = `<span style="padding:2px 9px;border-radius:7px;margin-left:7px;font-weight:bold;letter-spacing:1px;background:${colorEstado(o.estado)}20;color:${colorEstado(o.estado)};">
+      ${o.estado.charAt(0).toUpperCase() + o.estado.slice(1)}
+    </span>`;
 
     lista.innerHTML += `
-      <li class="estado-${o.estado}">
-        ${o.cliente} - ${o.descripcion} - $${o.costo.toLocaleString("es-AR")} - ${fecha} [${o.estado}]
-        ${botones}
+      <li>
+        <span style="font-weight:520;color:#eaf1fb">${o.cliente}</span> - 
+        <span>${o.descripcion}</span> 
+        <span style="margin-left:8px;">$${o.costo.toLocaleString("es-AR")}</span>
+        ${estadoTexto}
+        <span style="margin-left:8px;font-size:0.95em;opacity:0.74;">${fecha}</span>
+        <span class="btns-orden">${botones}</span>
       </li>
     `;
   });
-
-  document.getElementById("total").innerText = totalMes.toLocaleString("es-AR");
 }
 
 function renderResumenMensual() {
