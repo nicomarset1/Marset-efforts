@@ -1,55 +1,38 @@
 function formatearFecha(fechaISO) {
-  return new Date(fechaISO).toLocaleDateString();
+  const d = new Date(fechaISO);
+  return d.toLocaleDateString("es-AR");
 }
 
-function esDelMesActual(fechaISO) {
-  const hoy = new Date();
-  const f = new Date(fechaISO);
-  return f.getMonth() === hoy.getMonth() && f.getFullYear() === hoy.getFullYear();
+function colorEstado(estado) {
+  if (estado === "pendiente") return "#ffe066";
+  if (estado === "cancelado") return "#ea5a57";
+  if (estado === "terminado") return "#22d48a";
+  return "#60a5fa";
 }
 
-function formatearInputMoneda(input) {
-  let valor = input.value.replace(/\D/g, "");
-  input.value = Number(valor).toLocaleString("es-AR");
-}
-
+// CLIENTES Y ÓRDENES TERMINADAS: CRUZ SIEMPRE DERECHA
 function renderClientes() {
-  const lista = document.getElementById("listaClientes");
-  lista.innerHTML = "";
-
+  const ul = document.getElementById("listaClientes");
+  ul.innerHTML = "";
   clientes.forEach((c, i) => {
-    lista.innerHTML += `
-      <li>
-        ${c.nombre} (${c.telefono})
-        <button onclick="eliminarCliente(${i})">X</button>
-      </li>
-    `;
+    ul.innerHTML += `
+      <li class="cli-row">
+        <span class="cli-nombre">${c.nombre}${c.telefono ? ' | ' + c.telefono : ''}</span>
+        <button class="btn-cruz" title="Eliminar cliente" onclick="eliminarCliente(${i})">&times;</button>
+      </li>`;
   });
 }
 
+// SELECT DE CLIENTES EN ÓRDENES
 function renderSelectClientes() {
   const select = document.getElementById("ordenCliente");
   select.innerHTML = "";
-
   clientes.forEach(c => {
-    select.innerHTML += `<option value="${c.nombre}">${c.nombre}</option>`;
+    select.innerHTML += `<option>${c.nombre}</option>`;
   });
 }
 
-function colorEstado(estado) {
-  if (estado === "pendiente") return "#ffe066";
-  if (estado === "cancelado") return "#ea5a57";
-  if (estado === "terminado") return "#22d48a";
-  return "#60a5fa";
-}
-
-function colorEstado(estado) {
-  if (estado === "pendiente") return "#ffe066";
-  if (estado === "cancelado") return "#ea5a57";
-  if (estado === "terminado") return "#22d48a";
-  return "#60a5fa";
-}
-
+// ÓRDENES - BOTONES EN FILA, TOP INFO EN LINEA, LIMPIO
 function renderOrdenes() {
   const lista = document.getElementById("listaOrdenes");
   lista.innerHTML = "";
@@ -57,81 +40,91 @@ function renderOrdenes() {
   ordenes.forEach((o, i) => {
     const fecha = formatearFecha(o.fecha);
 
-    let botones = "";
+    let estadoTexto = `<span style="padding:2px 9px;border-radius:7px;font-weight:bold;letter-spacing:1px;background:${colorEstado(o.estado)}20;color:${colorEstado(o.estado)};display:inline-block;">
+      ${o.estado.charAt(0).toUpperCase() + o.estado.slice(1)}
+    </span>`;
 
-    // Si está en pendiente: puede ir a terminado o cancelar
+    let botones = "";
     if (o.estado === "pendiente") {
       botones += `<button class="btn-estado" onclick="cambiarEstado(${i}, 'terminado')">Terminar</button>`;
       botones += `<button class="btn-estado" onclick="cancelarOrden(${i})">Cancelar</button>`;
     }
-
-    // Presupuesto solo si no cancelado
     if (o.estado !== "cancelado") {
       botones += `<button class="btn-estado" onclick="generarPresupuesto(${i})">Presupuesto</button>`;
     }
 
-    // Estado visual y color
-    let estadoTexto = `<span style="padding:2px 9px;border-radius:7px;margin-left:7px;font-weight:bold;letter-spacing:1px;background:${colorEstado(o.estado)}20;color:${colorEstado(o.estado)};">
-      ${o.estado.charAt(0).toUpperCase() + o.estado.slice(1)}
-    </span>`;
-
     lista.innerHTML += `
-      <li>
-        <span style="font-weight:520;color:#eaf1fb">${o.cliente}</span> - 
-        <span>${o.descripcion}</span> 
-        <span style="margin-left:8px;">$${o.costo.toLocaleString("es-AR")}</span>
-        ${estadoTexto}
-        <span style="margin-left:8px;font-size:0.95em;opacity:0.74;">${fecha}</span>
-        <span class="btns-orden">${botones}</span>
+      <li style="padding-top:9px;padding-bottom:7px;flex-direction: column; align-items: flex-start;">
+        <div class="orden-bloque-vertical">
+          <div class="orden-top-info">
+            <span style="font-weight:520;color:#eaf1fb">${o.cliente}</span>
+            <span>—</span>
+            <span>${o.descripcion}</span>
+            <span style="margin-left:8px;">$${o.costo.toLocaleString("es-AR")}</span>
+            ${estadoTexto}
+            <span style="margin-left:8px;font-size:0.95em;opacity:0.74;">${fecha}</span>
+          </div>
+          <div class="btns-orden">
+            ${botones}
+          </div>
+        </div>
       </li>
     `;
   });
 }
 
+// RESUMEN MENSUAL
 function renderResumenMensual() {
-  const lista = document.getElementById("resumenMensual");
-  lista.innerHTML = "";
-
   let total = 0;
-
-  ordenes.forEach(o => {
-    if (o.estado === "terminado" && esDelMesActual(o.fecha)) {
+  const ul = document.getElementById("resumenMensual");
+  ul.innerHTML = "";
+  const mesActual = (new Date()).getMonth();
+  ordenes.forEach((o, i) => {
+    const fechaD = new Date(o.fecha);
+    if (fechaD.getMonth() === mesActual && o.estado === "terminado") {
+      ul.innerHTML += `<li>
+        <span>${o.cliente}</span> - <span>${o.descripcion}</span> - <span>$${o.costo.toLocaleString("es-AR")}</span>
+      </li>`;
       total += o.costo;
-
-      lista.innerHTML += `
-        <li>
-          ${o.descripcion} - $${o.costo.toLocaleString("es-AR")} - ${formatearFecha(o.fecha)}
-        </li>
-      `;
     }
   });
-
   document.getElementById("totalResumen").innerText = total.toLocaleString("es-AR");
 }
 
+// GESTION ORDENES: TERMINADAS Y CANCELADAS. CRUZ SOLO EN TERMINADAS (DERECHA)
 function renderGestion() {
-  const terminadas = document.getElementById("listaTerminadas");
-  const canceladas = document.getElementById("listaCanceladas");
-
-  terminadas.innerHTML = "";
-  canceladas.innerHTML = "";
-
+  const listTerm = document.getElementById("listaTerminadas");
+  listTerm.innerHTML = "";
   ordenes.forEach((o, i) => {
     if (o.estado === "terminado") {
-      terminadas.innerHTML += `
-        <li>
-          ${o.descripcion} - $${o.costo.toLocaleString("es-AR")}
-          <button onclick="eliminarOrden(${i})">Eliminar</button>
-        </li>
-      `;
+      const fecha = formatearFecha(o.fecha);
+      listTerm.innerHTML += `
+        <li class="cli-row">
+          <span class="cli-nombre">
+            <span style="color:#22d48a;">${o.cliente}</span>
+            — <span>${o.descripcion}</span>
+            — <span style="color:#fff;"><b>$${o.costo.toLocaleString("es-AR")}</b></span>
+            <span style="margin-left:14px; color:#e2e8f0">${fecha}</span>
+          </span>
+          <button class="btn-cruz" title="Eliminar orden" onclick="eliminarOrden(${i})">&times;</button>
+        </li>`;
     }
+  });
 
+  const listCanc = document.getElementById("listaCanceladas");
+  listCanc.innerHTML = "";
+  ordenes.forEach((o, i) => {
     if (o.estado === "cancelado") {
-      canceladas.innerHTML += `
-        <li>
-          ${o.descripcion} - $${o.costo.toLocaleString("es-AR")}
-        </li>
-      `;
+      const fecha = formatearFecha(o.fecha);
+      listCanc.innerHTML += `
+        <li class="cli-row">
+          <span class="cli-nombre">
+            <span style="color:#f87171;">${o.cliente}</span>
+            — <span>${o.descripcion}</span>
+            — <span style="color:#fff;"><b>$${o.costo.toLocaleString("es-AR")}</b></span>
+            <span style="margin-left:14px; color:#e2e8f0">${fecha}</span>
+          </span>
+        </li>`;
     }
   });
 }

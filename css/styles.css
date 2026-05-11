@@ -4,10 +4,9 @@ body {
   margin: 0;
   background: #111827 !important;
   color: #eaf1fb;
-  transition: background .3s;
 }
-a { color: #3b82f6; text-decoration: none; }
-a:hover { text-decoration: underline; }
+
+/* General card/layout */
 .card, .card-login {
   background: rgba(24, 29, 39, 0.96);
   color: #f8fafc;
@@ -18,19 +17,18 @@ a:hover { text-decoration: underline; }
   max-width: 540px;
   position: relative;
 }
+
 .card-login {
   box-shadow:0 12px 36px #193055e8;
-  color: #f8fafc;
   margin-top:8vh;
   min-width:320px;
   max-width:380px;
   text-align:center;
-  position:relative;
   z-index:1;
 }
-.card-login svg {
-  margin-bottom:10px;
-}
+
+.card-login svg { margin-bottom:10px; }
+
 .card-login h2 {
   margin-top:10px;
   font-size:1.65em;
@@ -51,9 +49,6 @@ a:hover { text-decoration: underline; }
   font-size:1em;
   background:#191f29;
   color: #f9fcff;
-  transition: .2s;
-  display:block;
-  margin-left:auto; margin-right:auto;
 }
 .card-login input:focus,
 .card-login select:focus,
@@ -76,32 +71,28 @@ a:hover { text-decoration: underline; }
   font-weight:700;
   font-size:1.06em;
   letter-spacing:1px;
-  transition:background 0.18s, letter-spacing .14s;
   box-shadow: 0 2px 10px #3b82f652;
   cursor:pointer;
-  display:block;
 }
 #logout-btn {
   width:auto;
-  min-width: 160px;
-  padding:10px 22px;
-  font-size: 1.08em;
-  font-weight: bold;
+  min-width: 110px;
+  max-width: 190px;
+  font-size: 1.00em;
+  padding:9px 16px;
+  margin-bottom: 8px;
   background: linear-gradient(90deg,#ea5a57,#eaaf45);
   box-shadow: 0 2px 10px #eaaf4533;
+  letter-spacing:1px;
 }
-#logout-btn:hover {
-  background: linear-gradient(90deg,#eaaf45,#ea5a57);
-  letter-spacing:2.2px;
-}
+#logout-btn:hover,
 .card-login button:hover,
 .card button:hover {
-  background: linear-gradient(90deg,#215ac7,#3b82f6);
-  letter-spacing:2.5px;
+  background: linear-gradient(90deg, #215ac7, #3b82f6);
+  letter-spacing:1.3px;
 }
 .card-login p { margin-bottom:0;margin-top:7px; }
 
-#app-section { color: #f0f4fe; }
 section.card { margin-top: 14px; margin-bottom: 14px; }
 section.card h2 {
   margin-top: 0;
@@ -109,13 +100,23 @@ section.card h2 {
   color:#93deff;
   margin-bottom: 16px;
   font-weight: 600;
-  letter-spacing:1px;
   text-shadow:0 2px 12px #263a5b08;
 }
-input, select, button {
-  font-family: inherit;
-  box-sizing: border-box;
+
+/* -- BIENVENIDA LINDO -- */
+.bienvenida-estilosa {
+  text-align:center;
+  font-family: 'Raleway', 'Segoe UI', Arial, sans-serif;
+  color:#fff;
+  font-size:1.36em;
+  font-weight:600;
+  text-shadow: 0 2px 18px #ffe06633;
+  margin-top:12px;
+  margin-bottom:18px;
+  letter-spacing:0.7px;
 }
+
+/* --- LISTAS --- */
 ul.lista-scroll {
   max-height: 210px;
   overflow-y: auto;
@@ -125,69 +126,96 @@ ul.lista-scroll {
   list-style:none;
 }
 ul.lista-scroll li {
-  margin-bottom: 7px !important;
-  padding: 6px 0 !important;
   border-bottom: 1px solid #22303f22;
-  font-size: 1.03em;
-  line-height: 1.3;
-  color: #e0ecfa;
   background: none;
-  position:relative;
 }
-ul.lista-scroll li:last-child {
-  border-bottom: none;
-}
-button { cursor: pointer; }
-#app-section > div:first-child {
-  margin-top:18px;
-  margin-bottom:24px;
-}
-.bienvenida-estilosa {
-  text-align:center;
-  font-family: 'Raleway', 'Segoe UI', Arial, sans-serif;
-  color:#ffe066;
-  font-size:1.36em;
-  font-weight:600;
-  text-shadow: 0 2px 18px #ffe06633;
-  margin-top:12px;
-  margin-bottom:18px;
-  letter-spacing:0.7px;
+ul.lista-scroll li:last-child { border-bottom: none; }
+
+/* ---- CRUZ: SIEMPRE EN LA MISMA LINEA Y DERECHA ---- */
+.cli-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 0 !important;
+  min-height: 34px;
+  gap: 8px;
 }
 
-/* Botones pequeños y modernos para estado */
+.cli-nombre {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1em;
+}
+
+/* CRUZ chica a la derecha, cuadrado y discreto */
+.btn-cruz {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: #192031;
+  color: #e45e5e;
+  font-size: 1.2em;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.btn-cruz:hover {
+  background: #e45e5e;
+  color: #fff;
+}
+
+/* --- BOTONES en órdenes --- */
+.orden-bloque-vertical { width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.orden-top-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.btns-orden {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  width: 100%;
+  margin: 5px 0 0 0;
+}
 .btn-estado {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(90deg, #3b82f6, #215ac7);
   color: #fff;
   border: none;
-  border-radius: 7px;
-  padding: 4px 12px;
-  font-size: 0.97em;
-  margin-left: 6px;
-  margin-right: 2px;
-  box-shadow: 0 1.5px 6px #3b82f652;
-  cursor: pointer;
-  transition: background 0.16s, letter-spacing .1s;
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-size: 0.95em;
+  height: 26px;
+  min-width: 0;
+  margin: 0;
   font-weight: 600;
-  letter-spacing: 1px;
-  vertical-align: middle;
+  letter-spacing: .1px;
+  cursor: pointer;
+  transition: background 0.11s, letter-spacing .06s;
 }
 .btn-estado:hover {
   background: linear-gradient(90deg, #215ac7, #3b82f6);
-  letter-spacing: 1.7px;
-}
-ul.lista-scroll li span.btn-estado {
-  margin-right: 0;
-  margin-left: 7px;
-}
-ul.lista-scroll li .btns-orden {
-  display: inline;
-  float: right;
+  letter-spacing: 0.2px;
 }
 
 @media (max-width: 700px) {
-  .card, .card-login {
-    max-width:97vw !important;
-    padding:12px !important;
-  }
+  .card, .card-login { max-width:97vw !important; padding:7px !important;}
+  .btn-cruz { width:22px; height:22px; font-size: 0.97em;}
+  .cli-nombre { font-size:.96em; }
+  .btn-estado { font-size:0.92em; height:22px; padding:2px 5px;}
 }
