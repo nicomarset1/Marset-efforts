@@ -1,3 +1,4 @@
+// formatearFecha utility (puedes ajustarlo si lo deseas más detallado)
 function formatearFecha(fechaISO) {
   const d = new Date(fechaISO);
   return d.toLocaleDateString("es-AR");
@@ -10,7 +11,7 @@ function colorEstado(estado) {
   return "#60a5fa";
 }
 
-// CLIENTES Y ÓRDENES TERMINADAS: CRUZ SIEMPRE DERECHA
+// === CLIENTES: cruz cuadrada/derecha
 function renderClientes() {
   const ul = document.getElementById("listaClientes");
   ul.innerHTML = "";
@@ -32,7 +33,7 @@ function renderSelectClientes() {
   });
 }
 
-// ÓRDENES - BOTONES EN FILA, TOP INFO EN LINEA, LIMPIO
+// === ÓRDENES: botones en fila
 function renderOrdenes() {
   const lista = document.getElementById("listaOrdenes");
   lista.innerHTML = "";
@@ -73,7 +74,7 @@ function renderOrdenes() {
   });
 }
 
-// RESUMEN MENSUAL
+// === RESUMEN MENSUAL ("chico")
 function renderResumenMensual() {
   let total = 0;
   const ul = document.getElementById("resumenMensual");
@@ -91,7 +92,7 @@ function renderResumenMensual() {
   document.getElementById("totalResumen").innerText = total.toLocaleString("es-AR");
 }
 
-// GESTION ORDENES: TERMINADAS Y CANCELADAS. CRUZ SOLO EN TERMINADAS (DERECHA)
+// === GESTIÓN ORDENES terminadas/canceladas (cruz cuadrada solo en terminadas)
 function renderGestion() {
   const listTerm = document.getElementById("listaTerminadas");
   listTerm.innerHTML = "";
@@ -128,3 +129,189 @@ function renderGestion() {
     }
   });
 }
+
+// === OVERLAY: Resumen del mes expandido
+function mostrarResumenCompleto() {
+  document.getElementById('overlayResumen').style.display = 'flex';
+  const ul = document.getElementById("resumenMensualCompleto");
+  ul.innerHTML = "";
+  let total = 0;
+  const mesActual = (new Date()).getMonth();
+  ordenes.forEach((o) => {
+    const fechaD = new Date(o.fecha);
+    if (fechaD.getMonth() === mesActual && o.estado === "terminado") {
+      ul.innerHTML += `<li>
+        <span>${o.cliente}</span> — <span>${o.descripcion}</span> — <span>$${o.costo.toLocaleString("es-AR")}</span>
+        <span style="margin-left:15px;opacity:.8;">${formatearFecha(o.fecha)}</span>
+      </li>`;
+      total += o.costo;
+    }
+  });
+  if (!ul.innerHTML) ul.innerHTML = `<li>No hay órdenes terminadas este mes.</li>`;
+}
+
+function cerrarResumenCompleto() {
+  document.getElementById('overlayResumen').style.display = 'none';
+}
+
+// === OVERLAY: Gestión de órdenes expandida
+function mostrarGestionCompleta() {
+  document.getElementById('overlayGestion').style.display = 'flex';
+  const ulTerm = document.getElementById("listaTerminadasFull");
+  const ulCanc = document.getElementById("listaCanceladasFull");
+  ulTerm.innerHTML = "";
+  ulCanc.innerHTML = "";
+
+  ordenes.forEach((o, i) => {
+    if (o.estado === "terminado") {
+      ulTerm.innerHTML += `<li>
+        <span style="color:#22d48a;">${o.cliente}</span>
+        — <span>${o.descripcion}</span>
+        — <span style="color:#fff;"><b>$${o.costo.toLocaleString("es-AR")}</b></span>
+        <span style="margin-left:14px; color:#e2e8f0">${formatearFecha(o.fecha)}</span>
+      </li>`;
+    }
+    if (o.estado === "cancelado") {
+      ulCanc.innerHTML += `<li>
+        <span style="color:#f87171;">${o.cliente}</span>
+        — <span>${o.descripcion}</span>
+        — <span style="color:#fff;"><b>$${o.costo.toLocaleString("es-AR")}</b></span>
+        <span style="margin-left:14px; color:#e2e8f0">${formatearFecha(o.fecha)}</span>
+      </li>`;
+    }
+  });
+  if (!ulTerm.innerHTML) ulTerm.innerHTML = `<li>No hay órdenes terminadas.</li>`;
+  if (!ulCanc.innerHTML) ulCanc.innerHTML = `<li>No hay órdenes canceladas.</li>`;
+}
+
+function cerrarGestionCompleta() {
+  document.getElementById('overlayGestion').style.display = 'none';
+}
+
+// === OPCIONAL: cerrar modal con Esc
+document.addEventListener('keydown', function(e) {
+  if (e.key === "Escape") {
+    cerrarResumenCompleto();
+    cerrarGestionCompleta();
+  }
+});
+
+// ... (tus otras funciones previas)
+
+// Overlay - ver TODOS los clientes registrados:
+function mostrarClientesCompletos() {
+  document.getElementById('overlayClientes').style.display = 'flex';
+  const ul = document.getElementById("clientesFull");
+  ul.innerHTML = "";
+  clientes.forEach(c => {
+    ul.innerHTML += `<li class="cliente-row-full">${c.nombre}${c.telefono ? ' | ' + c.telefono : ''}</li>`;
+  });
+  if (!ul.innerHTML) ul.innerHTML = `<li>No hay clientes registrados.</li>`;
+}
+
+function cerrarClientesCompletos() {
+  document.getElementById('overlayClientes').style.display = 'none';
+}
+
+// Overlay resumen MES - ahora con botón presupuesto:
+function mostrarResumenCompleto() {
+  document.getElementById('overlayResumen').style.display = 'flex';
+  const ul = document.getElementById("resumenMensualCompleto");
+  ul.innerHTML = "";
+  let total = 0;
+  const mesActual = (new Date()).getMonth();
+  ordenes.forEach((o, i) => {
+    const fechaD = new Date(o.fecha);
+    if (fechaD.getMonth() === mesActual && o.estado === "terminado") {
+      ul.innerHTML += `<li>
+        <span>${o.cliente}</span> — <span>${o.descripcion}</span> — <span>$${o.costo.toLocaleString("es-AR")}</span>
+        <span style="margin-left:15px;opacity:.8;">${formatearFecha(o.fecha)}</span>
+        <button class='boton-presupuesto' onclick='generarPresupuesto(${i})'>Presupuesto</button>
+      </li>`;
+      total += o.costo;
+    }
+  });
+  if (!ul.innerHTML) ul.innerHTML = `<li>No hay órdenes terminadas este mes.</li>`;
+}
+function cerrarResumenCompleto() {
+  document.getElementById('overlayResumen').style.display = 'none';
+}
+
+// Overlay gestión, agrupando por mes/año, con presupuestos
+function mostrarGestionCompleta() {
+  document.getElementById('overlayGestion').style.display = 'flex';
+
+  // Helper para formatear la fecha de divisor
+  function nombreMes(m) {
+    return ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][m];
+  }
+
+  // --- TERMINADAS ---
+  let datosTerminadas = {}; // { "2026-04": [orden, ...], ... }
+  ordenes.forEach((o, i) => {
+    if (o.estado === "terminado") {
+      const date = new Date(o.fecha);
+      const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+      if (!datosTerminadas[key]) datosTerminadas[key] = [];
+      datosTerminadas[key].push({...o, idx:i});
+    }
+  });
+  let htmlTerm = "";
+  Object.keys(datosTerminadas).sort().reverse().forEach(key => {
+    const anyo = key.substring(0,4);
+    const mes = Number(key.substring(5,7))-1;
+    htmlTerm += `<div class="gestion-mes"><h4>${nombreMes(mes)} ${anyo}</h4><ul>`;
+    datosTerminadas[key].forEach(o=>{
+      htmlTerm += `<li>
+        <span style="color:#22d48a;">${o.cliente}</span>
+        — <span>${o.descripcion}</span>
+        — <span style="color:#fff;"><b>$${o.costo.toLocaleString("es-AR")}</b></span>
+        <span style="margin-left:14px; color:#e2e8f0">${formatearFecha(o.fecha)}</span>
+        <button class='boton-presupuesto' onclick='generarPresupuesto(${o.idx})'>Presupuesto</button>
+      </li>`;
+    });
+    htmlTerm += `</ul></div>`;
+  });
+  if (!htmlTerm) htmlTerm = `<div class="gestion-mes"><ul><li>No hay órdenes terminadas.</li></ul></div>`;
+  document.getElementById("gestionTerminadasFull").innerHTML = htmlTerm;
+
+  // --- CANCELADAS ---
+  let datosCanceladas = {};
+  ordenes.forEach((o, i) => {
+    if (o.estado === "cancelado") {
+      const date = new Date(o.fecha);
+      const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+      if (!datosCanceladas[key]) datosCanceladas[key] = [];
+      datosCanceladas[key].push({...o, idx:i});
+    }
+  });
+  let htmlCanc = "";
+  Object.keys(datosCanceladas).sort().reverse().forEach(key => {
+    const anyo = key.substring(0,4);
+    const mes = Number(key.substring(5,7))-1;
+    htmlCanc += `<div class="gestion-mes"><h4>${nombreMes(mes)} ${anyo}</h4><ul>`;
+    datosCanceladas[key].forEach(o=>{
+      htmlCanc += `<li>
+        <span style="color:#f87171;">${o.cliente}</span>
+        — <span>${o.descripcion}</span>
+        — <span style="color:#fff;"><b>$${o.costo.toLocaleString("es-AR")}</b></span>
+        <span style="margin-left:14px; color:#e2e8f0">${formatearFecha(o.fecha)}</span>
+        <button class='boton-presupuesto' onclick='generarPresupuesto(${o.idx})'>Presupuesto</button>
+      </li>`;
+    });
+    htmlCanc += `</ul></div>`;
+  });
+  if (!htmlCanc) htmlCanc = `<div class="gestion-mes"><ul><li>No hay órdenes canceladas.</li></ul></div>`;
+  document.getElementById("gestionCanceladasFull").innerHTML = htmlCanc;
+}
+function cerrarGestionCompleta() {
+  document.getElementById('overlayGestion').style.display = 'none';
+}
+// Permitir cerrar modal con Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === "Escape") {
+    cerrarResumenCompleto();
+    cerrarGestionCompleta();
+    cerrarClientesCompletos();
+  }
+});
